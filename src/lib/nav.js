@@ -8,10 +8,12 @@ export const NAV = [
   { label: 'Gallery', to: '/gallery', hue: 300, keywords: 'images photos screens visuals dome', match: (p) => p.startsWith('/gallery') },
   { label: 'Services', to: '/services', hue: 22, keywords: 'ui ux branding web motion hire', match: (p) => p.startsWith('/services') },
   { label: 'Resume', to: '/resume', hue: 265, keywords: 'cv experience education', match: (p) => p.startsWith('/resume') },
+  { label: 'Playground', to: '/playground', hue: 95, keywords: 'game play fun memory match cards', match: (p) => p.startsWith('/playground') },
   { label: 'Contact', to: '/contact', hue: 48, keywords: 'email message hire talk', match: (p) => p.startsWith('/contact') },
 ];
 
 /* Extra pages that only appear in search. */
 export const EXTRA_PAGES = [
   { label: 'Projects list', to: '/projects/list', keywords: 'search filter all projects' },
+  { label: 'Moodboard', to: '/moodboard', keywords: 'moodboard mood board colours palette fonts type brief style' },
 ];

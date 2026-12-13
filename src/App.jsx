@@ -12,6 +12,9 @@ import NotFound from './pages/NotFound.jsx';
 import Resume from './pages/Resume.jsx';
 import Gallery from './pages/Gallery.jsx';
 import Category from './pages/Category.jsx';
+import ThankYou from './pages/ThankYou.jsx';
+import Moodboard from './pages/Moodboard.jsx';
+import Playground from './pages/Playground.jsx';
 
 export default function App() {
   return (
@@ -28,6 +31,9 @@ export default function App() {
         <Route path="resume" element={<Resume />} />
         <Route path="gallery" element={<Gallery />} />
         <Route path="category/:slug" element={<Category />} />
+        <Route path="thank-you" element={<ThankYou />} />
+        <Route path="moodboard" element={<Moodboard />} />
+        <Route path="playground" element={<Playground />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

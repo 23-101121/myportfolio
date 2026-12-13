@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { sendContactMessage } from '../lib/supabase.js';
 import { useTitle } from '../hooks/useTitle.js';
 import { Arrow } from '../components/ui.jsx';
@@ -84,6 +84,7 @@ export default function Contact() {
   useTitle('Contact');
   const time = useCairoTime();
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const [values, setValues] = useState(() => ({
     ...EMPTY,
     subject: (params.get('subject') || '').slice(0, RULES.subject.max),
@@ -91,12 +92,10 @@ export default function Contact() {
   }));
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
-  const [status, setStatus] = useState('idle'); // idle | sending | success
+  const [status, setStatus] = useState('idle'); // idle | sending (on success we go to /thank-you)
   const [alert, setAlert] = useState('');
-  const [sentName, setSentName] = useState('');
   const honeypot = useRef(null);
   const formRef = useRef(null);
-  const successRef = useRef(null);
   const board = useRef(null);
   const sel = useRef(null);       /* the element the selection box is on */
   const [box, setBox] = useState(null);
@@ -127,7 +126,7 @@ export default function Contact() {
     return () => { clearTimeout(t1); clearTimeout(t2); ro.disconnect(); window.removeEventListener('resize', measure); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [measure]);
-  /* errors and the success state change the layout: measure again */
+  /* errors and alerts change the layout: measure again */
   useLayoutEffect(() => { measure(); }, [errors, status, alert, measure]);
   const onFocusIn = (e) => {
     const target = e.target.closest('.ws-field, .ws-topics, .ws-send');
@@ -164,14 +163,8 @@ export default function Contact() {
       return;
     }
     const data = { name: values.name.trim(), email: values.email.trim(), subject: values.subject.trim(), message: values.message.trim() };
-    const succeed = () => {
-      setSentName(data.name.split(' ')[0]);
-      setStatus('success');
-      setValues(EMPTY);
-      setErrors({});
-      setTouched({});
-      requestAnimationFrame(() => { successRef.current?.focus(); selectEl(successRef.current); });
-    };
+    /* sent: go to the Thank-you page with the first name, topic and reply-to email */
+    const succeed = () => navigate('/thank-you', { state: { name: data.name.split(' ')[0], subject: data.subject, email: data.email } });
     if (honeypot.current?.value) { succeed(); return; } /* bot: pretend it worked */
     if (!navigator.onLine) { setAlert('offline'); return; }
     setStatus('sending');
@@ -216,6 +209,7 @@ export default function Contact() {
             <li><i className="ct-dot" aria-hidden="true" />Available for freelance</li>
             <li>Cairo · <b>{time}</b></li>
           </ul>
+          <p className="mood-link">Not sure how to describe the look you want? <Link to="/moodboard">Moodboard it first <Arrow /></Link></p>
         </div>
       </section>
 
@@ -231,17 +225,6 @@ export default function Contact() {
             {/* artboard 1: the message */}
             <div className="ws-board ws-board--msg">
               <span className="ws-board__name" aria-hidden="true">Message · Desktop</span>
-              {status === 'success' ? (
-                <div className="ws-done" ref={successRef} tabIndex={-1} role="status">
-                  <span className="ws-done__icon" aria-hidden="true">✓</span>
-                  <h2 className="display ws-done__title">Message <em className="accent">sent.</em></h2>
-                  <p>Thanks, {sentName}! It’s in my inbox. I’ll get back to you within two working days.</p>
-                  <div className="btn-row">
-                    <button className="btn btn--ghost" type="button" onClick={() => setStatus('idle')}>Send another</button>
-                    <Link className="btn btn--pink" to="/projects">See my work <Arrow /></Link>
-                  </div>
-                </div>
-              ) : (
                 <form className="ws-form" ref={formRef} onSubmit={onSubmit} onFocus={onFocusIn} noValidate>
                   <fieldset disabled={sending}>
                     <legend className="sr-only">Your message</legend>
@@ -303,7 +286,6 @@ export default function Contact() {
                     </button>
                   </fieldset>
                 </form>
-              )}
             </div>
 
             {/* artboard 2: where to find me */}

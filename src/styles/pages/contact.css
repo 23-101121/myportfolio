@@ -134,10 +134,6 @@
 .ct-form__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* sent */
-.ws-done { display: grid; justify-items: start; gap: 0.9rem; padding-block: 1.5rem; outline: none; }
-.ws-done__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--pink); font-size: 1.4rem; color: var(--text); }
-.ws-done__title { margin: 0; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 0.95; }
-.ws-done p { margin: 0; max-width: 42ch; color: var(--text-soft); }
 
 /* ---------- the "Find me" phone artboard ---------- */
 .ws-me__kicker { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Arrow } from '../ui.jsx';
 
 /* "Build your brief": tap what you need, the sentence writes itself, and the
@@ -96,6 +96,7 @@ export default function BriefBuilder() {
               Send this to Ganna <Arrow />
             </button>
             <p className="bb__hint">{needs.length ? 'Opens the contact form with this already written. You can edit it there.' : 'Pick at least one thing above to start.'}</p>
+            <p className="mood-link">Want to show me the feeling too? <Link to="/moodboard">Build a moodboard <Arrow /></Link></p>
           </div>
         </div>
       </div>

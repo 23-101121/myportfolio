@@ -113,7 +113,7 @@
   align-items: flex-start;
   gap: clamp(0.75rem, 2vw, 1.5rem);
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, min(10.5svh, 13vw), 8rem);
+  font-size: clamp(2.2rem, min(9.1svh, 13vw), 7.5rem); /* 8 items must fit one screen */
   line-height: 1;
   text-transform: uppercase;
   transition: opacity 0.35s ease, color 0.3s;
