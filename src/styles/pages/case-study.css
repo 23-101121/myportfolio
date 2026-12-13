@@ -15,7 +15,7 @@
   padding: clamp(1.5rem, 4vw, 2.5rem);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: linear-gradient(150deg, #121212, #070707);
+  background: linear-gradient(150deg, var(--surface), #070707);
   font-family: var(--font-serif);
   font-style: italic;
   font-size: clamp(1.2rem, 2.6vw, 1.7rem);
@@ -57,17 +57,23 @@
 .cs-step__num { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em; color: var(--pink); }
 .cs-step__title { font-size: clamp(1.8rem, 4.5vw, 3rem); }
 .cs-step__body { color: var(--muted); max-width: 60ch; white-space: pre-line; }
-.cs-step__media { aspect-ratio: 16 / 8; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); }
-.cs-step__media > * { transition: transform 0.9s var(--ease); }
-.cs-step:hover .cs-step__media > * { transform: scale(1.04); }
+/* screens keep their own shape, shown in the project's device frame */
+.cs-step__media { transition: transform 0.9s var(--ease); }
+.cs-step:hover .cs-step__media { transform: translateY(-4px); }
+.cs-step__media--mobile { width: min(100%, 280px); }
+.cs-step__media--watch { width: min(100%, 220px); }
 
 /* ---------- Key decision ---------- */
 .cs-decision { display: grid; gap: 2rem; align-items: center; }
 @media (min-width: 900px) { .cs-decision { grid-template-columns: 1fr 1.2fr; gap: 4rem; } }
 .cs-decision__title { font-size: clamp(2.4rem, 7vw, 5.5rem); }
-.cs-decision__media { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-.cs-decision__media > div { aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); }
-.cs-decision__media > div:first-child { grid-column: span 2; aspect-ratio: 16 / 8; }
+.cs-decision__media { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; align-items: start; }
+.cs-decision__media > :first-child { grid-column: span 2; }
+/* phones / watches: three devices side by side */
+.cs-decision__media--mobile,
+.cs-decision__media--watch { grid-template-columns: repeat(3, 1fr); }
+.cs-decision__media--mobile > :first-child,
+.cs-decision__media--watch > :first-child { grid-column: auto; }
 
 /* ---------- Final walkthrough ---------- */
 .cs-final__title { font-size: clamp(2.6rem, 8vw, 6rem); margin-bottom: clamp(1.5rem, 4vw, 2.5rem); }
@@ -152,7 +158,7 @@
     gap: 0.25rem 1rem;
     margin-inline: calc(var(--gutter) * -1);
     padding: 0.75rem var(--gutter);
-    background: rgba(5, 5, 5, 0.92);
+    background: rgb(19 17 15 / 0.92);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);

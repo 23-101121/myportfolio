@@ -1,0 +1,257 @@
+/* ==========================================================================
+   Intro: "Ganna's reel" (src/components/intro/Intro.jsx)
+   ========================================================================== */
+/* while it plays: no scrolling, and the page waits to do its own entrance */
+.intro-on { overflow: hidden; }
+.intro-on main,
+.intro-on .load-in,
+.intro-on .site-footer { animation-play-state: paused; }
+
+.ir {
+  --inset: clamp(12px, 2.4vw, 28px);
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  overflow: hidden;
+  background: radial-gradient(70% 60% at 50% 50%, #1d1915, var(--bg) 75%);
+  color: var(--text);
+  outline: none;
+}
+
+/* ---------- the viewfinder ---------- */
+.ir__hud { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.ir__corner { position: absolute; width: 22px; height: 22px; border: 0 solid rgba(255, 255, 255, 0.55); }
+.ir__corner--tl { top: var(--inset); left: var(--inset); border-top-width: 1.5px; border-left-width: 1.5px; }
+.ir__corner--tr { top: var(--inset); right: var(--inset); border-top-width: 1.5px; border-right-width: 1.5px; }
+.ir__corner--bl { bottom: var(--inset); left: var(--inset); border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.ir__corner--br { bottom: var(--inset); right: var(--inset); border-bottom-width: 1.5px; border-right-width: 1.5px; }
+.ir__hud p {
+  position: absolute;
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.ir__hud small { font-size: 0.92em; font-weight: 500; letter-spacing: 0.14em; color: var(--muted); }
+.ir__id { top: calc(var(--inset) + 12px); left: calc(var(--inset) + 18px); }
+.ir__rec { top: calc(var(--inset) + 12px); right: calc(var(--inset) + 18px); text-align: right; }
+.ir__rec b { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.6em; }
+.ir__tc { font-variant-numeric: tabular-nums; letter-spacing: 0.1em; }
+.ir__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pink); animation: ir-blink 1s steps(1) infinite; }
+@keyframes ir-blink { 50% { opacity: 0; } }
+.ir__ch { bottom: calc(var(--inset) + 12px); left: calc(var(--inset) + 18px); }
+.ir__ch b { color: var(--text); }
+.ir__bars { position: absolute; bottom: calc(var(--inset) + 14px); right: calc(var(--inset) + 18px); display: flex; gap: 5px; }
+.ir__bars i { width: 9px; height: 9px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 2px; transition: background 0.3s, border-color 0.3s; }
+.ir__bars i.is-on { background: var(--pink); border-color: var(--pink); }
+
+.ir__skip {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(var(--inset) + 4px);
+  translate: -50% 0;
+  padding: 0.6em 1.15em;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: rgb(19 17 15 / 0.55);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.25s, border-color 0.25s;
+}
+.ir__skip:hover { background: var(--pink); border-color: var(--pink); }
+.ir__skip:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+
+/* ---------- the line of tiny photos ---------- */
+.ir__line {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: clamp(16px, 2.6vh, 24px);
+  margin-top: calc(clamp(16px, 2.6vh, 24px) / -2);
+  overflow: hidden;
+  transform-origin: 50% 50%;
+}
+.ir__belt { display: flex; gap: 4px; width: max-content; height: 100%; }
+.ir__thumb { flex: none; height: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 2px; opacity: 0.22; filter: grayscale(1); transition: opacity 0.35s, filter 0.35s; }
+.ir__thumb.is-lit { opacity: 1; filter: none; }
+.ir__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.ir__pct {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: calc(50% - clamp(16px, 2.6vh, 24px));
+  translate: -50% -100%;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vh, 2.4rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the screens, in 3D ---------- */
+.ir__cloud { position: absolute; inset: 0; z-index: 1; pointer-events: none; perspective: 900px; perspective-origin: 50% 50%; }
+.ir__space { position: absolute; inset: 0; transform-style: preserve-3d; }
+.ir__card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(120px, 15vw, 230px);
+  aspect-ratio: 16 / 10;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--bg-2);
+  outline: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.85);
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.ir__card--big { width: clamp(150px, 19vw, 290px); }
+.ir__card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+
+/* ---------- shot 2: category images ---------- */
+.ir__cats {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  width: min(62vw, 80vh);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 14px;
+  opacity: 0;
+  visibility: hidden;
+}
+.ir__cats::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(19 17 15 / 0.15), rgb(19 17 15 / 0.55)); }
+.ir__cat { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; visibility: hidden; }
+
+/* ---------- shot 3: the featured screen ---------- */
+.ir__screen {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 46%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--bg-2);
+  outline: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 50px 100px -30px rgba(0, 0, 0, 0.95), 0 0 0 8px rgba(255, 255, 255, 0.03);
+  opacity: 0;
+  visibility: hidden;
+}
+.ir__screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; visibility: hidden; }
+.ir__fbig {
+  position: absolute;
+  z-index: 0;
+  right: 4vw;
+  top: 50%;
+  translate: 0 -50%;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(10rem, 34vw, 30rem);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ---------- the words ---------- */
+.ir__shot {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  visibility: hidden;
+}
+.ir__shot p { margin: 0; }
+.ir__label { font-family: var(--font-display); font-size: clamp(1.3rem, 3vw, 2.2rem); line-height: 1.05; text-transform: uppercase; }
+.ir__label .accent { text-transform: none; }
+
+.ir__shot--count { left: 50%; top: 50%; display: grid; justify-items: center; text-align: center; }
+.ir__count { font-size: clamp(6rem, 22vw, 15rem); line-height: 0.8; font-variant-numeric: tabular-nums; }
+
+.ir__shot--range { left: 50%; top: 50%; width: 92vw; display: grid; justify-items: center; gap: 0.4rem; text-align: center; }
+.ir__catword { font-size: clamp(2.8rem, 9vw, 7.5rem); line-height: 1; white-space: nowrap; }
+
+.ir__shot--focus { left: calc(var(--inset) + 18px); bottom: clamp(5rem, 14vh, 8rem); display: grid; gap: 0.35rem; }
+.ir__fno { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; color: var(--muted); }
+.ir__ftitle { font-size: clamp(2.2rem, 6vw, 4.8rem); line-height: 0.95; }
+.ir__fcat { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--pink); }
+
+.ir__wide { left: 50%; bottom: clamp(4.5rem, 12vh, 7rem); width: 92vw; display: grid; justify-items: center; text-align: center; }
+.ir__wide p { font-size: clamp(2.2rem, 6.5vw, 5.5rem); line-height: 0.98; }
+.ir__wide::before { /* a dark pool so the words read over the wall */
+  content: "";
+  position: absolute;
+  inset: -40% -10%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(19 17 15 / 0.92), rgb(19 17 15 / 0.6) 60%, transparent);
+}
+
+.ir__name { left: 50%; top: calc(50% + 2.5rem); display: grid; justify-items: center; text-align: center; }
+.ir__nameword { font-size: clamp(4.5rem, 16vw, 13rem); line-height: 0.95; }
+.ir__nameword .accent { font-size: 1em; }
+.ir__sub { margin-top: 0.6rem !important; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-soft); }
+
+/* ---------- scroll hint + progress ---------- */
+.ir__hint {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(var(--inset) + 3.6rem);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s;
+}
+.ir__mouse { position: relative; width: 20px; height: 30px; border: 1.5px solid rgba(255, 255, 255, 0.6); border-radius: 12px; }
+.ir__mouse::after { content: ""; position: absolute; left: 50%; top: 6px; width: 2px; height: 6px; margin-left: -1px; border-radius: 2px; background: var(--pink); animation: ir-wheel 1.6s var(--ease) infinite; }
+@keyframes ir-wheel { 0% { opacity: 0; transform: translateY(-3px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(9px); } }
+.ir__progress { position: absolute; right: calc(var(--inset) + 4px); top: 50%; width: 2px; height: 26vh; translate: 0 -50%; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
+.ir__progress i { display: block; width: 100%; height: 100%; background: var(--pink); transform: scaleY(0); transform-origin: top; }
+
+@media (max-width: 640px) {
+  .ir__rec small, .ir__id small, .ir__ch { display: none; }
+  .ir__shot--count .ir__label { white-space: nowrap; font-size: 1.15rem; }
+  .ir__shot--focus { bottom: 6rem; }
+  .ir__catword { font-size: clamp(2rem, 10vw, 3rem); }
+}
+
+/* "Replay intro" in the footer */
+.footer-replay {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.footer-replay:hover { color: var(--pink); }

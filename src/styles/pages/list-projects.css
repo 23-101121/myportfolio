@@ -32,8 +32,8 @@
   color: var(--text-soft);
   transition: background-color 0.25s, border-color 0.25s, color 0.25s;
 }
-.pl-pill:hover { border-color: #fff; color: #fff; }
-.pl-pill[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: #fff; }
+.pl-pill:hover { border-color: var(--text); color: var(--text); }
+.pl-pill[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: var(--text); }
 
 .pl-search { position: relative; display: flex; align-items: center; color: var(--muted); }
 .pl-search svg { position: absolute; left: 0.85rem; pointer-events: none; }
@@ -52,7 +52,7 @@
 .pl-search input:focus { outline: none; border-color: var(--pink); box-shadow: 0 0 0 3px var(--pink-soft); }
 .pl-search input::-webkit-search-cancel-button { display: none; }
 .pl-search__clear { position: absolute; right: 0.4rem; width: 30px; height: 30px; border-radius: 50%; color: var(--muted); }
-.pl-search__clear:hover { color: #fff; background: var(--surface-2); }
+.pl-search__clear:hover { color: var(--text); background: var(--surface-2); }
 
 @media (min-width: 900px) {
   .plx__head { grid-template-columns: auto 1fr; align-items: center; gap: 2rem; }
@@ -88,17 +88,29 @@
 
 /* ---------- Desktop: pinned expanding carousel ---------- */
 .plx--pinned {
+  /* exactly one screen (minus the top bar), however short the screen is,
+     so the title, button and counter are always visible */
   height: calc(100svh - var(--header-h));
-  min-height: 600px;
+  min-height: 380px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding-block: clamp(1rem, 3svh, 2rem);
+  padding-block: clamp(0.75rem, 3svh, 2rem);
+}
+.plx--pinned .plx__head { margin-bottom: clamp(0.5rem, 2.5svh, 2rem); }
+.plx--pinned .plx__counter { margin-top: clamp(0.25rem, 1.5svh, 1rem); }
+/* Short screens (small laptops, 125% Windows zoom): smaller heading and info */
+@media (max-height: 700px) {
+  .plx--pinned .plx__title { font-size: clamp(2.4rem, 9svh, 4.5rem); }
+  .plx--pinned .pl-item__info { gap: 0.5rem; padding-top: 0.6rem; }
+  .plx--pinned .pl-item__title { font-size: clamp(1.4rem, 4.4svh, 2.2rem); }
+  .plx--pinned .pl-item__info .btn { min-height: 40px; padding-block: 0.5em; }
+  .plx--pinned .pl-item__vtitle { font-size: clamp(0.85rem, 2.6svh, 1.15rem); }
 }
 .plx--pinned .plx__stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; overflow: hidden; }
 .pl-track { --active-w: 600px; display: flex; align-items: flex-start; gap: 14px; will-change: transform; }
 
-.pl-item { position: relative; flex: 0 0 auto; width: 46px; min-height: 340px; overflow: hidden; }
+.pl-item { position: relative; flex: 0 0 auto; width: 46px; min-height: min(340px, calc(100svh - 230px)); overflow: hidden; }
 .pl-item__hit { position: absolute; inset: 0; z-index: 3; cursor: pointer; background: none; border-radius: 6px; }
 .pl-item__hit:focus-visible { outline: 2px solid var(--pink); outline-offset: -2px; }
 .pl-item__media {
@@ -126,7 +138,7 @@
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
-  color: #fff;
+  color: var(--text);
   transition: color 0.3s;
 }
 .pl-item__info {

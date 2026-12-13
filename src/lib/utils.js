@@ -66,13 +66,26 @@ export function projectCategories(projects) {
   return [...seen.values()];
 }
 
+/* Lower-case and drop accents, so "skoda" finds "Škoda" and "cafe" finds "café". */
+export const fold = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 /* Search (title + tags + tools + category) and category filter, used together. */
 export function filterProjects(list, query, cat) {
-  const words = String(query || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const words = fold(query).trim().split(/\s+/).filter(Boolean);
   return list.filter((p) => {
     if (cat && cat !== 'all' && slugify(p.category) !== cat) return false;
     if (!words.length) return true;
-    const hay = [p.title, p.category, p.type, ...(p.tags || []), ...(p.tools || [])].join(' ').toLowerCase();
+    const hay = fold([p.title, p.category, p.type, ...(p.tags || []), ...(p.tools || [])].join(' '));
     return words.every((w) => hay.includes(w));
   });
+}
+
+/* Which case-study layout a project gets. Photo series and films tell their
+   story differently from interface work, so they have their own pages.
+   The case study's proj_type wins; otherwise the project's category/type. */
+export function caseKind(p, cs) {
+  const text = `${cs?.proj_type || ''} ${p?.category || ''} ${p?.type || ''}`.toLowerCase();
+  if (/photo/.test(text)) return 'photo';
+  if (/motion|video|film|animation/.test(text)) return 'film';
+  return 'screens';
 }

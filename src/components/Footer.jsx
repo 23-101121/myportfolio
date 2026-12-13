@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { NAV } from '../lib/nav.js';
+import { REPLAY_EVENT } from './intro/Intro.jsx';
 
 export default function Footer() {
   const links = [...NAV, { label: 'All projects', to: '/projects/list' }];
@@ -25,7 +26,10 @@ export default function Footer() {
               ))}
             </ul>
           </nav>
-          <p>© {new Date().getFullYear()} Ganna Fares</p>
+          <p>
+            © {new Date().getFullYear()} Ganna Fares ·{' '}
+            <button type="button" className="footer-replay" onClick={() => window.dispatchEvent(new Event(REPLAY_EVENT))}>Replay intro</button>
+          </p>
         </div>
       </div>
     </footer>

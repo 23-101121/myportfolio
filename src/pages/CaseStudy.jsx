@@ -2,13 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getCaseStudyBySlug } from '../lib/supabase.js';
 import { ScrollTrigger } from '../lib/gsap.js';
-import { isValidSlug, pad, projectPath, safeUrl } from '../lib/utils.js';
+import { caseKind, isValidSlug, pad, projectPath, safeUrl } from '../lib/utils.js';
 import { useAsync } from '../hooks/useAsync.js';
 import { useTitle } from '../hooks/useTitle.js';
 import { Accent, Art, Arrow, Media, NotFoundBlock, SmartImage, State } from '../components/ui.jsx';
 import { DetailSkeleton } from './ProjectDetail.jsx';
+import { DeviceFrame, deviceFor, isSmallDevice } from '../components/DeviceFrame.jsx';
 import '../styles/pages/project.css';
+import PhotoStory from '../components/case/PhotoStory.jsx';
+import FilmStory from '../components/case/FilmStory.jsx';
 import '../styles/pages/case-study.css';
+import '../styles/pages/case-types.css';
 
 /* "The process": the big number on the left follows the scroll — it rolls to
    01, 02, 03… as each step reaches the middle of the screen, and that step
@@ -54,10 +58,14 @@ function ProcessSteps({ sections, project: p }) {
                 <span className="cs-step__num">{pad(i + 1)}</span>
                 <h3 className="display cs-step__title">{s.title}</h3>
                 {s.body && <p className="cs-step__body">{s.body}</p>}
-                <div className="cs-step__media">
-                  {img
-                    ? <SmartImage src={img.src} alt={img.caption || s.title} fallback={<Art seed={`${p.slug}${i}`} label={s.title} />} />
-                    : <Art seed={`${p.slug}${i}`} label={s.title} ariaLabel={`${s.title} placeholder`} />}
+                <div className={`cs-step__media cs-step__media--${deviceFor(p)}`}>
+                  <DeviceFrame
+                    device={deviceFor(p)}
+                    url={p.liveUrl}
+                    src={img?.src || p.cover}
+                    alt={img?.caption || s.title}
+                    fallback={<Art seed={`${p.slug}${i}`} label={s.title} variant={isSmallDevice(deviceFor(p)) ? 'phone' : undefined} ariaLabel={`${s.title} placeholder`} />}
+                  />
                 </div>
               </article>
             );
@@ -68,13 +76,17 @@ function ProcessSteps({ sections, project: p }) {
   );
 }
 
-/* /case-study/:slug — one reusable template for every case study. */
+/* /case-study/:slug — interface work (UI/UX, dashboards, web, games…) uses the
+   layout below; photo series and films get their own (components/case/). */
 export default function CaseStudy() {
   const { slug } = useParams();
   const valid = isValidSlug(slug);
   const { data, error, loading, retry } = useAsync(() => (valid ? getCaseStudyBySlug(slug) : Promise.resolve(null)), [slug]);
 
-  const found = data?.caseStudy;
+  /* photo series and films can tell their story from the photos / videos alone */
+  const kind = data?.project ? caseKind(data.project, data.caseStudy) : 'screens';
+  const standalone = kind !== 'screens' && (data.project.gallery.length > 0 || data.project.videoItems.length > 0 || data.caseStudy);
+  const found = data?.caseStudy || standalone;
   useTitle(loading ? 'Case study' : found ? `${data.project.title} case study` : 'Case study not found');
 
   if (loading) return <DetailSkeleton />;
@@ -107,6 +119,8 @@ export default function CaseStudy() {
   }
 
   const { project: p, caseStudy: cs } = data;
+  if (kind === 'photo') return <PhotoStory p={p} cs={cs} />;
+  if (kind === 'film') return <FilmStory p={p} cs={cs} />;
   const sections = (cs.sections || []).filter((s) => s && (s.title || s.body));
   const video = safeUrl(cs.video_url);
 
@@ -135,7 +149,7 @@ export default function CaseStudy() {
       </header>
 
       <div className="container load-in" style={{ '--i': 4 }}>
-        <div className="detail-cover"><Media project={p} /></div>
+        <div className="detail-cover"><Media project={p} src={p.heroImage || p.cover} /></div>
       </div>
 
       {cs.challenges && (
@@ -156,10 +170,18 @@ export default function CaseStudy() {
               <p className="eyebrow">The key decision</p>
               <h2 className="display cs-decision__title" id="decision-title"><Accent text={cs.solution} /></h2>
             </div>
-            <div className="cs-decision__media" data-reveal>
-              <div><Art seed={p.slug} label="Before" /></div>
-              <div><Art seed={`${p.slug}x`} variant="phone" /></div>
-              <div><Art seed={`${p.slug}y`} variant="plain" /></div>
+            <div className={`cs-decision__media cs-decision__media--${deviceFor(p)}`} data-reveal>
+              {/* screens 01–03 from project-images/<slug>/ (placeholders until uploaded) */}
+              {[0, 1, 2].map((i) => (
+                <DeviceFrame
+                  key={i}
+                  device={deviceFor(p)}
+                  url={p.liveUrl}
+                  src={p.gallery[i]?.src || (i === 0 ? p.cover : null)}
+                  alt={p.gallery[i]?.caption || `${p.title} screen ${i + 1}`}
+                  fallback={<Art seed={`${p.slug}${i}`} variant={isSmallDevice(deviceFor(p)) ? 'phone' : undefined} />}
+                />
+              ))}
             </div>
           </div>
         </section>
@@ -173,7 +195,7 @@ export default function CaseStudy() {
             <Video url={video} title={p.title} />
           ) : (
             <>
-              <div className="cs-video__poster"><Art seed={p.slug} /></div>
+              <div className="cs-video__poster"><SmartImage src={p.heroImage || p.cover} alt="" fallback={<Art seed={p.slug} />} /></div>
               <div className="cs-video__play"><span aria-hidden="true">▶</span><span>Walkthrough video coming soon</span></div>
             </>
           )}

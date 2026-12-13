@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { gsap, useGSAP, REDUCED } from '../../lib/gsap.js';
 import { NAV } from '../../lib/nav.js';
 import { pad } from '../../lib/utils.js';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
-import { Art } from '../ui.jsx';
 import RollText from './RollText.jsx';
 
 /* Full-screen menu. GSAP: panel slides down, links rise in one by one.
@@ -13,17 +12,11 @@ import RollText from './RollText.jsx';
 export default function MenuOverlay({ open, onClose, onSearch }) {
   const root = useRef(null);
   const closeRef = useRef(null);
-  const previewRef = useRef(null);
   const { pathname } = useLocation();
   const [shown, setShown] = useState(false); /* stays true until the close animation ends */
-  const [hovered, setHovered] = useState(null);
-
-  /* Cursor preview only for real mice (not touch screens). */
-  const canFollow = useMemo(() => window.matchMedia('(hover: hover) and (pointer: fine)').matches, []);
 
   useEffect(() => {
     if (open) setShown(true);
-    else setHovered(null);
   }, [open]);
 
   /* Hidden overlay must not be reachable by keyboard or screen readers. */
@@ -72,24 +65,6 @@ export default function MenuOverlay({ open, onClose, onSearch }) {
     { scope: root, dependencies: [open, shown] }
   );
 
-  /* Preview image follows the cursor with a little lag. */
-  useGSAP(
-    () => {
-      if (!canFollow) return undefined;
-      const reduce = window.matchMedia(REDUCED).matches;
-      const preview = previewRef.current;
-      /* Centred on the cursor, layered BEHIND the menu text so words stay readable. */
-      gsap.set(preview, { xPercent: -50, yPercent: -50 });
-      const xTo = gsap.quickTo(preview, 'x', { duration: reduce ? 0 : 0.55, ease: 'power3' });
-      const yTo = gsap.quickTo(preview, 'y', { duration: reduce ? 0 : 0.55, ease: 'power3' });
-      const move = (e) => { xTo(e.clientX); yTo(e.clientY); };
-      const el = root.current;
-      el.addEventListener('pointermove', move);
-      return () => el.removeEventListener('pointermove', move);
-    },
-    { scope: root, dependencies: [canFollow] }
-  );
-
   return (
     <div
       ref={root}
@@ -119,7 +94,7 @@ export default function MenuOverlay({ open, onClose, onSearch }) {
 
       <div className="container menu__body">
         <nav aria-label="Main">
-          <ul className="menu__list" onPointerLeave={() => setHovered(null)}>
+          <ul className="menu__list">
             {NAV.map((item, i) => {
               const current = item.match(pathname);
               return (
@@ -129,8 +104,6 @@ export default function MenuOverlay({ open, onClose, onSearch }) {
                       className={`menu__link roll-host${current ? ' is-current' : ''}`}
                       to={item.to}
                       aria-current={current ? 'page' : undefined}
-                      onPointerEnter={() => setHovered(i)}
-                      onFocus={() => setHovered(i)}
                     >
                       <span className="menu__num" aria-hidden="true">{pad(i + 1)}</span>
                       <RollText alt={<span className="menu__serif">{item.label}</span>}>{item.label}</RollText>
@@ -166,15 +139,6 @@ export default function MenuOverlay({ open, onClose, onSearch }) {
         <span className="menu__hint">Press <kbd>Esc</kbd> to close</span>
       </div>
 
-      {canFollow && (
-        <div ref={previewRef} className={`menu-preview${hovered != null ? ' is-visible' : ''}`} aria-hidden="true">
-          {NAV.map((item, i) => (
-            <div className={`menu-preview__layer${hovered === i ? ' is-active' : ''}`} key={item.to}>
-              {item.preview ? <img src={item.preview} alt="" /> : <Art hue={item.hue} label={item.label} />}
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

@@ -165,4 +165,24 @@ export function NotFoundBlock({ eyebrow, title, text, children, bg = '404' }) {
   );
 }
 
+/* YouTube (watch / youtu.be / shorts), Vimeo or a video file. */
+export function VideoEmbed({ url, title }) {
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+  if (yt) {
+    return (
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${yt[1]}`}
+        title={title}
+        allow="encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+        loading="lazy"
+      />
+    );
+  }
+  const vimeo = url.match(/vimeo\.com\/(\d+)/);
+  if (vimeo) return <iframe src={`https://player.vimeo.com/video/${vimeo[1]}`} title={title} allow="fullscreen; picture-in-picture" allowFullScreen loading="lazy" />;
+  return <video src={url} controls playsInline preload="metadata" aria-label={title} />;
+}
+export const isShortVideo = (url) => /youtube\.com\/shorts\//.test(url);
+
 export const Arrow = ({ dir = '→' }) => <span className="btn__arrow" aria-hidden="true">{dir}</span>;

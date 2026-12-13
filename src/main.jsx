@@ -7,6 +7,8 @@ import './styles/variables.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/nav.css';
+import './styles/intro.css';
+import './styles/story.css';
 
 /* Lets CSS hide [data-reveal] elements only when JS is running. */
 document.documentElement.classList.add('js');

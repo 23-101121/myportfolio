@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { caseStudyPath, pad, projectHue, projectPath } from '../lib/utils.js';
+import { caseKind, caseStudyPath, pad, projectHue, projectPath } from '../lib/utils.js';
 import { useProject } from '../hooks/useProjects.js';
 import { useTitle } from '../hooks/useTitle.js';
 import { useProjectAnimations } from '../hooks/useProjectAnimations.js';
-import { Art, Arrow, Marquee, Media, NotFoundBlock, SmartImage, State } from '../components/ui.jsx';
+import { Art, Arrow, isShortVideo, Marquee, Media, NotFoundBlock, SmartImage, State, VideoEmbed } from '../components/ui.jsx';
+import { DeviceFrame, deviceFor, isSmallDevice } from '../components/DeviceFrame.jsx';
 import '../styles/pages/project.css';
 
 /* Sets <meta name="description"> for the current page and restores it after. */
@@ -98,7 +99,12 @@ export default function ProjectDetail() {
     ['Timeline', p.timeline],
     ['Year', p.year],
     ['Type', p.type],
+    ['Platforms', p.platforms.join(', ')],
   ].filter(([, v]) => v);
+  const hasLinks = p.videos.length > 0 || p.liveUrl;
+  const device = deviceFor(p); /* web, desktop, wide, kiosk, tv, game, mobile, watch or art */
+  /* finished work only: moodboards, sketches and behind-the-scenes live in the case study */
+  const shots = p.gallery.filter((g) => g.kind === 'final' || g.kind === 'styleframe');
   const story = [
     ['The challenge', p.challenge],
     ['The solution', p.solution],
@@ -115,7 +121,7 @@ export default function ProjectDetail() {
       <header className="container pd-hero">
         <div className="pd-hero__top">
           <Link className="back-link load-in" to="/projects">← All projects</Link>
-          <p className="eyebrow load-in" style={{ '--i': 1 }}>{[p.type, p.year].filter(Boolean).join(' · ')}</p>
+          <p className="eyebrow load-in" style={{ '--i': 1 }}>{[p.category, p.year].filter(Boolean).join(' · ')}</p>
         </div>
         <h1 className="display pd-hero__title" aria-label={p.title}>
           <span aria-hidden="true"><TitleWords text={p.title} accent={p.titleAccent} /></span>
@@ -160,6 +166,14 @@ export default function ProjectDetail() {
             <div className="pd-intro__aside">
               <span className="pd-label">(Overview)</span>
               <p>{p.overview}</p>
+              {p.processWords.length > 0 && (
+                <>
+                  <span className="pd-label">(Highlights)</span>
+                  <ul className="pd-highlights">
+                    {p.processWords.map((h) => <li key={h}>{h}</li>)}
+                  </ul>
+                </>
+              )}
             </div>
           )}
           {p.statement && (
@@ -201,15 +215,21 @@ export default function ProjectDetail() {
       )}
 
       {/* Gallery */}
-      {p.gallery.length > 0 && (
+      {shots.length > 0 && (
         <section className="container section pd-gallery-wrap" aria-labelledby="gallery-title">
-          <h2 className="pd-label" id="gallery-title">(Screens)</h2>
-          <div className="pd-gallery">
-            {p.gallery.map((g, i) => (
-              <figure className={`pd-shot pd-shot--${g.size}`} key={`${g.src}-${i}`}>
+          <h2 className="pd-label" id="gallery-title">({device !== 'art' ? 'Screens' : /photo/i.test(p.category || '') ? 'Photos' : 'Visuals'})</h2>
+          <div className={`pd-gallery pd-gallery--${device}`}>
+            {shots.map((g, i) => (
+              <figure className={`pd-shot pd-shot--${isSmallDevice(device) || device === 'art' ? 'auto' : g.size}`} key={`${g.src}-${i}`}>
                 <div className="pd-shot__frame">
                   <div className="pd-shot__media">
-                    <SmartImage src={g.src} alt={g.caption || `${p.title} screen ${i + 1}`} fallback={<Art hue={hue} label={`Screen ${pad(i + 1)}`} ariaLabel={g.caption || `${p.title} screen ${i + 1}`} />} />
+                    <DeviceFrame
+                      device={device}
+                      url={p.liveUrl}
+                      src={g.src}
+                      alt={g.caption || `${p.title} screen ${i + 1}`}
+                      fallback={<Art hue={hue} label={`Screen ${pad(i + 1)}`} variant={isSmallDevice(device) ? 'phone' : undefined} ariaLabel={g.caption || `${p.title} screen ${i + 1}`} />}
+                    />
                   </div>
                 </div>
                 {g.caption && <figcaption>{g.caption}</figcaption>}
@@ -219,11 +239,32 @@ export default function ProjectDetail() {
         </section>
       )}
 
+      {/* Watch & visit: walkthrough videos + live website (sites hosted on gannafares.com) */}
+      {hasLinks && (
+        <section className="container section pd-media" aria-labelledby="media-title">
+          <div className="pd-media__head">
+            <h2 className="display h2" id="media-title">See it <em className="accent">in action</em></h2>
+            <div className="btn-row">
+              {p.liveUrl && <a className="btn btn--pink" href={p.liveUrl} target="_blank" rel="noopener noreferrer">Visit live site <Arrow dir="↗" /></a>}
+            </div>
+          </div>
+          {p.videos.length > 0 && (
+            <div className={`pd-videos${p.videos.length > 1 ? ' pd-videos--grid' : ''}`}>
+              {p.videos.map((url, i) => (
+                <div className={`pd-video${isShortVideo(url) ? ' pd-video--short' : ''}`} key={url}>
+                  <VideoEmbed url={url} title={`${p.title} video ${i + 1}`} />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Process words */}
       {p.processWords.length > 0 && <Marquee items={p.processWords} label="Process" className="pd-marquee" />}
 
       {/* Case study */}
-      {p.caseStudySlug && (
+      {(p.caseStudySlug || (caseKind(p) !== 'screens' && (p.gallery.length > 0 || p.videoItems.length > 0))) && (
         <section className="container pd-cta">
           <h2 className="display pd-cta__title">( Want the <em className="accent">whole story?</em> )</h2>
           <Link className="btn btn--pink" to={caseStudyPath(p)}>Read the case study <Arrow /></Link>

@@ -2,3 +2,7 @@ node_modules
 dist
 .env
 .env.local
+
+# Local image folders (images live in Supabase Storage)
+project-images/*
+!project-images/README.md

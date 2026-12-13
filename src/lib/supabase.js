@@ -50,6 +50,7 @@ export function getImageUrl(path) {
   return supabase.storage.from(BUCKET).getPublicUrl(clean).data.publicUrl;
 }
 
+const GALLERY_KINDS = ['final', 'moodboard', 'sketch', 'storyboard', 'styleframe', 'bts'];
 const asArray = (v) => (Array.isArray(v) ? v.filter((x) => x != null && x !== '') : []);
 const yearOf = (d) => {
   const date = d ? new Date(d) : null;
@@ -61,6 +62,16 @@ const yearOf = (d) => {
    New template columns come first; older columns (summary, thumbnail_url,
    status, …) are used as fallbacks so nothing breaks before the migration.
    --------------------------------------------------------------------------- */
+/* Only keep real http(s) links from the database. */
+function httpUrl(value) {
+  try {
+    const u = new URL(String(value || '').trim());
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export function normalizeProject(row) {
   const category = row.category || row.project_type || null;
   const tags = asArray(row.tags).length ? asArray(row.tags) : [row.type || row.project_type].filter(Boolean);
@@ -71,7 +82,22 @@ export function normalizeProject(row) {
       src: getImageUrl(g.image),
       caption: g.caption || null,
       size: ['full', 'half', 'third'].includes(g.size) ? g.size : 'half',
+      /* what the image is in the story (photo / motion case studies):
+         final (default) · moodboard · sketch · storyboard · styleframe · bts */
+      kind: GALLERY_KINDS.includes(g.kind) ? g.kind : 'final',
+      before: getImageUrl(g.before), /* the unedited shot → before / after slider */
+      settings: g.settings || null, /* e.g. "35mm · f/1.8 · 1/250s · ISO 200" */
     }));
+  /* videos: plain links, or { url, title, kind: "film" | "short" | "bts" | "reel", note } */
+  const videoItems = [row.video_url, ...asArray(row.videos)]
+    .map((v) => {
+      if (typeof v !== 'string') return v || {};
+      /* the column is text[]: a video with a title is stored as a JSON string */
+      if (v.trim().startsWith('{')) { try { return JSON.parse(v); } catch { return {}; } }
+      return { url: v };
+    })
+    .map((v) => ({ url: httpUrl(v.url), title: v.title || null, kind: v.kind || null, note: v.note || null }))
+    .filter((v) => v.url);
   const stats = asArray(row.stats).filter((s) => s && (s.value || s.label));
 
   return {
@@ -90,6 +116,11 @@ export function normalizeProject(row) {
     cover: getImageUrl(row.cover_image || row.thumbnail_url),
     heroImage: getImageUrl(row.hero_image),
     heroVideo: getImageUrl(row.hero_video),
+    platforms: asArray(row.platforms),
+    /* walkthrough videos: video_url first, then any extra videos (YouTube / Vimeo / mp4) */
+    videos: videoItems.map((v) => v.url),
+    videoItems,
+    liveUrl: httpUrl(row.live_url),
     overview: row.overview || row.description || null,
     statement: row.statement || row.summary || null,
     challenge: row.challenge || null,
@@ -170,9 +201,10 @@ export function getTools() {
   return run(supabase.from('tools').select('tool_id, name, tool_type, icon_url').order('tool_id'));
 }
 
-/* Insert-only: RLS lets the public add a row but never read one back,
-   so we deliberately do NOT chain .select() after .insert(). */
+/* Contact form → the `contact_msgs` table (columns: name, email, subject, msg,
+   status, created_at). Insert-only: the public can add a row but never read one
+   back, so we deliberately do NOT chain .select() after .insert(). */
 export async function sendContactMessage({ name, email, subject, message }) {
-  await run(supabase.from('contact_messages').insert({ name, email, subject, message }));
+  await run(supabase.from('contact_msgs').insert({ name, email, subject, msg: message }));
   return true;
 }

@@ -1,0 +1,200 @@
+/* ==========================================================================
+   The story layer (src/components/story/StoryLayer.jsx) and the chapter
+   cards between pages (src/lib/transition.js).
+   ========================================================================== */
+
+/* ---------- scene rail (left edge, outside the content) ---------- */
+.story-hud {
+  position: fixed;
+  z-index: 90;
+  left: clamp(0.5rem, 1.4vw, 1.4rem);
+  top: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+  transition: opacity 0.4s;
+}
+.story-hud__no { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.story-hud__of { font-variant-numeric: tabular-nums; }
+.story-hud__line { display: block; width: 2px; height: 22vh; border-radius: 2px; background: var(--line); overflow: hidden; }
+.story-hud__line i { display: block; width: 100%; height: 100%; background: var(--pink); transform: scaleY(0); transform-origin: top; transition: transform 0.15s linear; }
+.story-hud__label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 0.9rem);
+  margin: 0;
+  max-height: 30vh;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  transform-origin: center;
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--pink);
+}
+.story-hud__label small { font-family: var(--font-body); font-size: 0.55rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.story-hud__label { top: auto; bottom: calc(100% + 0.9rem); }
+.intro-on .story-hud,
+.intro-on .story-note { opacity: 0; }
+@media (max-width: 1100px) {
+  .story-hud { left: 4px; gap: 0.4rem; }
+  .story-hud__label, .story-hud__no, .story-hud__of { display: none; }
+  .story-hud__line { height: 18vh; width: 2px; }
+}
+
+/* ---------- the handwritten note at the start of a page ---------- */
+.story-note {
+  position: fixed;
+  z-index: 90;
+  right: clamp(1rem, 3vw, 2.25rem);
+  bottom: clamp(1rem, 3vw, 1.75rem);
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-soft);
+  transform: rotate(-4deg);
+  pointer-events: none;
+  transition: opacity 0.5s, transform 0.6s var(--ease);
+  animation: story-note-in 0.9s var(--ease) 1.2s backwards;
+}
+.story-note span { display: inline-block; color: var(--pink); animation: story-bob 1.6s var(--ease) infinite; }
+.story-note.is-gone { opacity: 0; transform: rotate(-4deg) translateY(12px); }
+@keyframes story-note-in { from { opacity: 0; transform: rotate(-4deg) translateY(16px); } }
+@keyframes story-bob { 50% { transform: translateY(5px); } }
+
+/* ---------- headings are told: they wipe up out of a mask ---------- */
+.story-on .story-head {
+  clip-path: inset(0 -10% 100% -10%);
+  transition: clip-path 1.2s var(--ease);
+}
+.story-on .story-head.is-told { clip-path: inset(-40% -10% -40% -10%); }
+
+/* ---------- the marker underline under accent words ---------- */
+.sh-word .story-mark { background: none !important; } /* the Services cycling word keeps its own look */
+.story-on .story-mark {
+  padding-bottom: 0.04em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24' preserveAspectRatio='none'%3E%3Cpath d='M3 15 C 60 7, 120 19, 180 11 S 270 8, 297 13' fill='none' stroke='%23f0643c' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M18 20 C 90 15, 170 22, 280 17' fill='none' stroke='%23f0643c' stroke-width='2.5' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 0% 0.26em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 1.1s var(--ease) 0.35s;
+}
+.story-on .story-mark.is-told { background-size: 100% 0.26em; }
+
+/* ---------- chapter card between pages ---------- */
+.cut {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: 0.4rem;
+  background: var(--paper);
+  color: var(--bg);
+  text-align: center;
+  pointer-events: none;
+}
+.cut p { margin: 0; }
+.cut__note { font-family: var(--font-hand); font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 600; color: var(--pink); transform: rotate(-3deg); }
+.cut__no { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: rgb(19 17 15 / 0.6); }
+.cut__name { font-family: var(--font-display); font-size: clamp(3.5rem, 13vw, 10rem); line-height: 0.9; text-transform: uppercase; }
+.cut__line { display: block; width: min(220px, 40vw); height: 3px; margin-top: 0.6rem; border-radius: 3px; background: var(--pink); transform-origin: left; }
+.is-leaving main,
+.is-leaving .site-footer { transition-delay: 0.25s; }
+
+/* ---------- the carried piece of work (useScenes.js) ---------- */
+.carry {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 85;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--surface);
+  box-shadow: 0 calc(var(--lift, 0) * 40px) calc(var(--lift, 0) * 80px) rgb(0 0 0 / calc(var(--lift, 0) * 0.55));
+  will-change: transform, width, height;
+}
+.carry img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.carry__b { opacity: 0; }
+.intro-on .carry, .menu-open .carry { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .story-note { animation: none; }
+}
+@media print {
+  .story-hud, .story-note, .cut, .carry { display: none !important; }
+}
+
+/* ---------- back to top (components/BackToTop.jsx) ---------- */
+#main:focus { outline: none; }
+.totop {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.8), 0 0 0 1px var(--line);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.85);
+  transition: opacity 0.35s, visibility 0.35s, transform 0.45s var(--ease), background-color 0.3s;
+}
+.totop.is-shown { opacity: 1; visibility: visible; transform: none; }
+.totop.is-raised { bottom: calc(clamp(1rem, 3vw, 2rem) + 76px); }
+.totop > * { grid-area: 1 / 1; }
+.totop__ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.totop__ring circle { fill: none; stroke: var(--line); stroke-width: 2; }
+.totop__ring .totop__fill { stroke: var(--pink); stroke-dasharray: 100; stroke-dashoffset: 100; stroke-linecap: round; transition: stroke-dashoffset 0.15s linear; }
+.totop__arrow { transition: transform 0.35s var(--ease); }
+.totop__label {
+  position: absolute;
+  right: calc(100% + 0.6rem);
+  top: 50%;
+  translate: 0 -50%;
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--pink);
+  opacity: 0;
+  transform: translateX(8px) rotate(-3deg);
+  transition: opacity 0.3s, transform 0.4s var(--ease);
+  pointer-events: none;
+}
+.totop:hover { background: var(--surface-2); }
+.totop:hover .totop__arrow,
+.totop:focus-visible .totop__arrow { transform: translateY(-3px); }
+.totop:hover .totop__label,
+.totop:focus-visible .totop__label { opacity: 1; transform: rotate(-3deg); }
+.totop:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+.intro-on .totop, .menu-open .totop { display: none; }
+@media (max-width: 599px) { .totop { width: 46px; height: 46px; } .totop.is-raised { bottom: calc(1rem + 72px); } }
+@media (prefers-reduced-motion: reduce) { .totop, .totop__arrow, .totop__label { transition: none; } }
+@media print { .totop { display: none !important; } }

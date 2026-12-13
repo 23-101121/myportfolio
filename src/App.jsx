@@ -10,6 +10,8 @@ import Services from './pages/Services.jsx';
 import Contact from './pages/Contact.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Resume from './pages/Resume.jsx';
+import Gallery from './pages/Gallery.jsx';
+import Category from './pages/Category.jsx';
 
 export default function App() {
   return (
@@ -24,6 +26,8 @@ export default function App() {
         <Route path="services" element={<Services />} />
         <Route path="contact" element={<Contact />} />
         <Route path="resume" element={<Resume />} />
+        <Route path="gallery" element={<Gallery />} />
+        <Route path="category/:slug" element={<Category />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

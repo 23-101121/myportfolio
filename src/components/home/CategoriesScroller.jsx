@@ -3,18 +3,32 @@ import { Link } from 'react-router-dom';
 import { gsap, useGSAP } from '../../lib/gsap.js';
 import { pad } from '../../lib/utils.js';
 import { Art, Arrow } from '../ui.jsx';
+import uiuxImage from '../../assets/categories/ui-ux-design.png';
+import dashboardsImage from '../../assets/categories/dashboards-systems.png';
+import gameImage from '../../assets/categories/game-design.png';
+import webImage from '../../assets/categories/web-development.png';
+import interfacesImage from '../../assets/categories/interfaces-os.png';
+import brandingImage from '../../assets/categories/branding-identity.png';
+import threeDImage from '../../assets/categories/3d-visuals.png';
+import digitalArtImage from '../../assets/categories/digital-art.png';
+import motionImage from '../../assets/categories/motion-video.png';
+import photographyImage from '../../assets/categories/photography.png';
 
-/* TO ADD IMAGES LATER: give a card an `image` (e.g. import from src/assets)
+/* Card images: import from src/assets/categories and set `image`. `imagePos` (top / bottom)
+   chooses which part shows when the image is trimmed to fill the card.
+   TO ADD IMAGES LATER: give a card an `image` (e.g. import from src/assets)
    and it replaces the placeholder art. `slug` links to /projects?cat=slug. */
-const CATEGORIES = [
-  { title: 'UI/UX Design', meta: 'Apps · Systems · Interfaces', slug: 'ui-ux-design', hue: 145 },
-  { title: 'Web Development', meta: 'Websites · Frontend · Supabase', slug: 'web-development', hue: 188 },
-  { title: 'Branding & Identity', meta: 'Logos · Type · Guidelines', slug: 'branding-identity', hue: 335 },
-  { title: 'Motion Design', meta: 'After Effects · Micro-interactions', slug: 'motion-design', hue: 265 },
-  { title: 'Dashboard & Automotive UI', meta: 'In-car · Data · Systems', slug: 'dashboards-systems', hue: 160 },
-  { title: 'Graphic Design', meta: 'Posters · Print · Social', slug: 'graphic-design', hue: 22 },
-  { title: '3D & Visuals', meta: 'Blender · Renders · Mockups', slug: '3d-visuals', hue: 210 },
-  { title: 'Photography', meta: 'Moments · Places · Light', slug: 'photography', hue: 48 },
+export const CATEGORIES = [
+  { title: 'UI/UX Design', meta: 'Apps · Platforms · Booking', slug: 'ui-ux-design', hue: 145, image: uiuxImage },
+  { title: 'Dashboards & Systems', meta: 'Automotive · SaaS · Kiosks', slug: 'dashboards-systems', hue: 160, image: dashboardsImage },
+  { title: 'Game Design', meta: 'Game UI · HUD · Worlds', slug: 'game-design', hue: 48, image: gameImage },
+  { title: 'Web Development', meta: 'React · Supabase · Live sites', slug: 'web-development', hue: 188, image: webImage, imagePos: 'top' },
+  { title: 'Interfaces & OS', meta: 'Wearable · Desktop · TV', slug: 'interfaces-os', hue: 210, image: interfacesImage },
+  { title: 'Branding & Identity', meta: 'Brand · Storytelling', slug: 'branding-identity', hue: 335, image: brandingImage, imagePos: '22%' },
+  { title: '3D & Visuals', meta: 'Renders · Cars · Scenes', slug: '3d-visuals', hue: 265, image: threeDImage },
+  { title: 'Digital Art', meta: 'Photoshop · Wacom · Painting', slug: 'digital-art', hue: 22, image: digitalArtImage },
+  { title: 'Motion & Video', meta: 'Video · Motion', slug: 'motion-video', hue: 0, image: motionImage, imagePos: '25%' },
+  { title: 'Photography', meta: 'Moments · Places · Light', slug: 'photography', hue: 48, image: photographyImage },
 ];
 
 /* Pinned horizontal scroll on tablet/desktop; native swipe row on phones
@@ -101,7 +115,7 @@ export default function CategoriesScroller() {
             {CATEGORIES.map((c, i) => (
               <article className={`cat-card${i === index ? ' is-active' : ''}`} role="listitem" key={c.title}>
                 <div className="cat-card__media">
-                  {c.image ? <img src={c.image} alt="" loading="lazy" /> : <Art hue={c.hue} label={c.title} />}
+                  {c.image ? <img className="cat-card__img" src={c.image} alt={`${c.title} projects`} loading="lazy" style={c.imagePos ? { objectPosition: `center ${c.imagePos}` } : undefined} /> : <Art hue={c.hue} label={c.title} />}
                 </div>
                 <div className="cat-card__body">
                   <div className="cat-card__text">
@@ -109,7 +123,7 @@ export default function CategoriesScroller() {
                     <h3 className="cat-card__title">{c.title}</h3>
                     <p className="cat-card__meta">{c.meta}</p>
                   </div>
-                  <Link className="btn btn--pink" to={`/projects?cat=${c.slug}#choose`}>
+                  <Link className="btn btn--pink" to={`/category/${c.slug}`}>
                     Browse projects <Arrow />
                   </Link>
                 </div>

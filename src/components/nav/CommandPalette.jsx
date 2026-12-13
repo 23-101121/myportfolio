@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getProjects } from '../../lib/supabase.js';
 import { NAV, EXTRA_PAGES } from '../../lib/nav.js';
-import { projectPath } from '../../lib/utils.js';
+import { fold, projectPath } from '../../lib/utils.js';
 import { leaveTo } from '../../lib/transition.js';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
 
@@ -12,7 +12,7 @@ const PAGES = [...NAV, ...EXTRA_PAGES].map((p) => ({
   title: p.label,
   to: p.to,
   meta: p.to,
-  haystack: `${p.label} ${p.keywords || ''}`.toLowerCase(),
+  haystack: fold(`${p.label} ${p.keywords || ''}`),
 }));
 
 function matches(haystack, words) {
@@ -46,10 +46,10 @@ export default function CommandPalette({ open, onClose }) {
   }, [open, projects]);
 
   const results = useMemo(() => {
-    const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const words = fold(query).trim().split(/\s+/).filter(Boolean);
     const pages = PAGES.filter((p) => matches(p.haystack, words));
     const projs = (projects || [])
-      .filter((p) => matches([p.title, p.category, p.type, ...p.tags, ...p.tools].join(' ').toLowerCase(), words))
+      .filter((p) => matches(fold([p.title, p.category, p.type, ...p.tags, ...p.tools].join(' ')), words))
       .map((p) => ({
         id: `project-${p.slug}`,
         group: 'Projects',

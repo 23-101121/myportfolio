@@ -2,10 +2,13 @@ import { useEffect, useLayoutEffect } from 'react';
 import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
+import Intro from './intro/Intro.jsx';
+import StoryLayer from './story/StoryLayer.jsx';
+import BackToTop from './BackToTop.jsx';
 import { scrollToTop, useSmoothScroll } from '../lib/smoothScroll.js';
 import { ScrollTrigger } from '../lib/gsap.js';
 
-import { leaveTo } from '../lib/transition.js';
+import { arrive, leaveTo } from '../lib/transition.js';
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -42,6 +45,7 @@ export default function Layout() {
   /* After navigating: undo the fade-out and scroll to the top (or to #hash). */
   useLayoutEffect(() => {
     document.documentElement.classList.remove('is-leaving');
+    arrive(); /* the chapter card lifts off the new page */
     if (location.hash) return; /* the page scrolls to its anchor once content exists */
     if (navType !== 'POP') scrollToTop();
   }, [location.pathname, location.search, location.hash, navType]);
@@ -97,12 +101,16 @@ export default function Layout() {
 
   return (
     <>
+      <Intro />
       <a className="skip-link" href="#main">Skip to content</a>
       <Header />
-      <main id="main" key={location.pathname}>
+      <main id="main" key={location.pathname} tabIndex={-1}>
         <Outlet />
       </main>
-      <Footer />
+      {/* the Contact page ends with its own "explore my work" section instead */}
+      {location.pathname !== '/contact' && <Footer />}
+      <StoryLayer />
+      <BackToTop />
     </>
   );
 }

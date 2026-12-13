@@ -1,0 +1,107 @@
+/* ==========================================================================
+   404 — a missing frame on my design canvas (src/pages/NotFound.jsx)
+   ========================================================================== */
+.no-footer .site-footer,
+.no-footer .story-note,
+.no-footer .story-hud { display: none; }
+
+.nf {
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - var(--header-h));
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+}
+.nf-ws {
+  position: relative;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  min-height: min(680px, calc(100svh - var(--header-h) - 4rem));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1.3px) 0 0 / 22px 22px,
+    radial-gradient(60% 60% at 70% 20%, rgb(var(--accent-rgb) / 0.08), transparent 70%),
+    var(--bg-2);
+}
+.nf-toolbar {
+  position: absolute; top: 14px; left: 50%; z-index: 5; translate: -50% 0;
+  display: flex; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+}
+.nf-toolbar span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; font-size: 0.72rem; color: var(--muted); }
+.nf-toolbar .is-on { background: var(--pink); color: var(--text); }
+.nf-zoom { position: absolute; top: 20px; right: 18px; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
+.nf-props { position: absolute; right: 16px; bottom: 14px; display: flex; gap: 6px; }
+.nf-props span { padding: 0.3em 0.75em; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 0.64rem; font-weight: 600; letter-spacing: 0.04em; color: var(--text-soft); }
+
+/* pages panel */
+.nf-pages { padding: 1.25rem 0.75rem; border-right: 1px solid var(--line); background: var(--surface); }
+.nf-pages__title { margin: 0 0 0.75rem 0.6rem; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.nf-pages ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.nf-pages a,
+.nf-pages .is-missing {
+  display: flex; align-items: center; gap: 0.55rem;
+  padding: 0.5rem 0.6rem; border-radius: 8px;
+  font-size: 0.86rem; font-weight: 500; color: var(--text-soft); text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.nf-pages a span,
+.nf-pages .is-missing span { font-size: 0.75rem; color: var(--dim); }
+.nf-pages a:hover,
+.nf-pages a:focus-visible { background: var(--surface-2); color: var(--text); outline: none; }
+.nf-pages a:hover span { color: var(--pink); }
+.nf-pages .is-missing { margin-top: 0.4rem; border: 1px dashed rgb(var(--accent-rgb) / 0.5); color: var(--pink); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* the stage with the empty frame */
+.nf-stage { position: relative; display: grid; place-items: center; padding: 5rem clamp(1.25rem, 4vw, 3rem) 4rem; }
+.nf-frame {
+  position: relative;
+  width: min(560px, 100%);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 14px;
+  background: rgb(30 26 22 / 0.6);
+}
+.nf-frame__name { position: absolute; left: 2px; bottom: calc(100% + 8px); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; color: var(--pink); }
+.nf-title { margin: 0; font-weight: 400; }
+.nf-404 { display: block; font-family: var(--font-display); font-size: clamp(5.5rem, 14vw, 10rem); line-height: 0.85; color: var(--text); }
+.nf-title__text { display: block; margin-top: 0.5rem; font-family: var(--font-display); font-size: clamp(1.5rem, 3.2vw, 2.4rem); line-height: 1; text-transform: uppercase; }
+.nf-text { max-width: 42ch; margin: 1rem 0 1.5rem; color: var(--text-soft); }
+.nf-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+/* selection on the empty frame */
+.nf-select { position: absolute; inset: -6px; border: 1.5px solid var(--pink); border-radius: 16px; pointer-events: none; }
+.nf-select i { position: absolute; width: 7px; height: 7px; background: #fff; border: 1.5px solid var(--pink); }
+.nf-select i:nth-child(1) { left: -4px; top: -4px; }
+.nf-select i:nth-child(2) { right: -4px; top: -4px; }
+.nf-select i:nth-child(3) { left: -4px; bottom: -4px; }
+.nf-select i:nth-child(4) { right: -4px; bottom: -4px; }
+.nf-select b { position: absolute; left: 50%; top: calc(100% + 6px); translate: -50% 0; padding: 0.15em 0.55em; border-radius: 4px; background: var(--pink); font-size: 0.6rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+.nf-comment {
+  position: absolute; right: clamp(1rem, 6%, 4rem); top: 4.2rem;
+  display: flex; align-items: center; gap: 0.45rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.35rem; border-radius: 999px 999px 999px 4px;
+  background: #fff; color: #111; font-size: 0.72rem; font-weight: 700;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7);
+  animation: nf-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s backwards;
+}
+.nf-comment span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--pink); color: var(--text); font-size: 0.62rem; }
+@keyframes nf-pop { from { transform: scale(0); } }
+
+.nf-cursor { position: absolute; right: 16%; bottom: 16%; pointer-events: none; animation: nf-idle 6s ease-in-out infinite; }
+.nf-cursor svg { display: block; width: 16px; height: 20px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.nf-cursor path { fill: var(--pink); stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; }
+.nf-cursor span { position: absolute; left: 14px; top: 16px; padding: 0.2em 0.6em; border-radius: 999px; background: var(--pink); font-size: 0.62rem; font-weight: 700; color: var(--text); white-space: nowrap; }
+@keyframes nf-idle { 0%, 100% { transform: translate(0, 0); } 40% { transform: translate(-40px, -18px); } 75% { transform: translate(-12px, 10px); } }
+
+/* phones + tablets: pages list under the frame */
+@media (max-width: 800px) {
+  .nf-ws { grid-template-columns: 1fr; }
+  .nf-pages { order: 2; border-right: 0; border-top: 1px solid var(--line); }
+  .nf-pages ul { grid-template-columns: repeat(2, 1fr); }
+  .nf-toolbar, .nf-cursor, .nf-props { display: none; }
+  .nf-comment { position: static; margin-top: 2.4rem; justify-self: start; }
+  .nf-stage { padding-top: 3.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .nf-comment, .nf-cursor { animation: none; } }

@@ -6,7 +6,7 @@ import { useTitle } from '../hooks/useTitle.js';
 import { Art, Arrow, SmartImage } from '../components/ui.jsx';
 import CurvedLoop from '../components/CurvedLoop/CurvedLoop.jsx';
 import WorkHero from '../components/work/WorkHero.jsx';
-import ProjectStack from '../components/work/ProjectStack.jsx';
+import ScreenMorph from '../components/work/ScreenMorph.jsx';
 import '../styles/pages/projects.css';
 
 const MARQUEE = ['UI/UX', 'Case studies', 'Apps', 'Dashboards', 'Branding', 'Experiments', 'Motion'];
@@ -30,7 +30,7 @@ export default function Projects() {
         <CurvedLoop
           marqueeText={MARQUEE.join(' · ')}
           separator="✦"
-          separatorColor="#e2457c"
+          separatorColor="#f0643c"
           className="work-loop__text"
           color="#ffffff"
           speed={1.6}
@@ -43,8 +43,8 @@ export default function Projects() {
         />
       </div>
 
-      {/* 2 + 3) Category filter + stacking project panels with fan-out images */}
-      <ProjectStack projects={projects} categories={categories} loading={loading} error={error} retry={retry} />
+      {/* 2 + 3) Category filter + one screen that changes shape for every project */}
+      <ScreenMorph projects={projects} categories={categories} loading={loading} error={error} retry={retry} />
 
       {/* 4) Every moment has its place — unchanged */}
       <section className="drift" aria-labelledby="drift-title">
@@ -62,13 +62,15 @@ export default function Projects() {
 
 /* Five columns of tiles drifting up/down forever (paused for reduced motion). */
 function DriftWall({ projects }) {
-  const seeds = projects.length ? projects : [{ slug: 'a' }, { slug: 'b' }, { slug: 'c' }];
+  /* every project that has a cover, spread over the 20 tiles so each one shows */
+  const withCover = projects.filter((p) => p.cover);
+  const seeds = withCover.length ? withCover : projects.length ? projects : [{ slug: 'a' }, { slug: 'b' }, { slug: 'c' }];
   const variants = ['phone', undefined, 'plain'];
   return (
     <div className="drift__wall" aria-hidden="true">
       {[0, 1, 2, 3, 4].map((c) => {
         const tiles = [0, 1, 2, 3].map((t) => {
-          const p = seeds[(c + t) % seeds.length];
+          const p = seeds[(t * 5 + c) % seeds.length];
           return <SmartImage src={p.cover} alt="" fallback={<Art seed={`${p.slug}${c}${t}`} variant={variants[(c + t) % 3]} />} />;
         });
         return (

@@ -31,7 +31,12 @@ export function useProjectAnimations(scopeRef, key) {
         const intro = gsap.timeline({ defaults: { ease: 'expo.out' } });
         intro.from('.pd-word > span', { yPercent: 115, duration: 1.1, stagger: 0.08 }, 0.1);
         if (has('.pd-tags li')) intro.from('.pd-tags li', { opacity: 0, y: 14, duration: 0.6, stagger: 0.05 }, 0.55);
-        if (has('.pd-cover')) {
+        /* A real image keeps its own shape (no crop), so it only gets the
+           open-up reveal; the drifting parallax is for the placeholder art. */
+        const natural = has('.pd-cover__media img, .pd-cover__media video');
+        if (has('.pd-cover') && natural) {
+          intro.fromTo('.pd-cover', { clipPath: 'inset(10% 8% 10% 8% round 24px)' }, { clipPath: 'inset(0% 0% 0% 0% round 14px)', duration: 1.4, ease: 'expo.inOut' }, 0.25);
+        } else if (has('.pd-cover')) {
           intro
             .fromTo('.pd-cover', { clipPath: 'inset(14% 10% 14% 10% round 24px)' }, { clipPath: 'inset(0% 0% 0% 0% round 14px)', duration: 1.5, ease: 'expo.inOut' }, 0.25)
             .from('.pd-cover__media', { scale: 1.3, duration: 1.8 }, 0.25);
@@ -90,8 +95,7 @@ export function useProjectAnimations(scopeRef, key) {
         /* Gallery: each screen opens from a rounded window and zooms in, tied to scroll */
         q('.pd-shot').forEach((shot) => {
           gsap.timeline({ scrollTrigger: { trigger: shot, start: 'top 92%', end: 'top 45%', scrub: 0.6 } })
-            .fromTo(shot.querySelector('.pd-shot__frame'), { clipPath: 'inset(12% 12% 12% 12% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 14px)', ease: 'none' }, 0)
-            .fromTo(shot.querySelector('.pd-shot__media'), { scale: 1.3 }, { scale: 1, ease: 'none' }, 0);
+            .fromTo(shot.querySelector('.pd-shot__media'), { y: 60, scale: 0.92, opacity: 0 }, { y: 0, scale: 1, opacity: 1, ease: 'none' }, 0);
           const cap = shot.querySelector('figcaption');
           if (cap) gsap.from(cap, { opacity: 0, x: -12, duration: 0.6, scrollTrigger: { trigger: shot, start: 'top 60%' } });
         });
