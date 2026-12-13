@@ -16,6 +16,8 @@ function chapterFor(to) {
   if (path.startsWith('/project/')) return { no: 'Case file', name: 'A project' };
   if (path.startsWith('/case-study/')) return { no: 'Case file', name: 'Case study' };
   if (path.startsWith('/category/')) return { no: 'Category', name: 'The work' };
+  if (path.startsWith('/privacy')) return { no: 'The small print', name: 'Privacy' };
+  if (path.startsWith('/faq')) return { no: 'Questions', name: 'FAQ' };
   if (path.startsWith('/moodboard')) return { no: 'Studio', name: 'Moodboard' };
   if (path.startsWith('/thank-you')) return { no: 'The end', name: 'Thank you' };
   if (path.startsWith('/projects/list')) return { no: 'Index', name: 'All projects' };

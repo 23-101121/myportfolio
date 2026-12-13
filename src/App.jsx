@@ -15,6 +15,8 @@ import Category from './pages/Category.jsx';
 import ThankYou from './pages/ThankYou.jsx';
 import Moodboard from './pages/Moodboard.jsx';
 import Playground from './pages/Playground.jsx';
+import Faq from './pages/Faq.jsx';
+import Privacy from './pages/Privacy.jsx';
 
 export default function App() {
   return (
@@ -34,6 +36,8 @@ export default function App() {
         <Route path="thank-you" element={<ThankYou />} />
         <Route path="moodboard" element={<Moodboard />} />
         <Route path="playground" element={<Playground />} />
+        <Route path="faq" element={<Faq />} />
+        <Route path="privacy" element={<Privacy />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

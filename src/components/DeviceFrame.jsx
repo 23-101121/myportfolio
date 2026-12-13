@@ -92,8 +92,11 @@ function fitsFrame(device, w, h) {
   }
 }
 
-export function DeviceFrame({ device = 'desktop', src, alt = '', fallback, url, className = '' }) {
+export function DeviceFrame({ device: projectDevice = 'desktop', src, alt = '', fallback, url, className = '' }) {
   const [size, setSize] = useState(null);
+  /* a long full-page screenshot in a desktop project (e.g. a dashboard's
+     landing page) gets the browser window that scrolls on hover, like websites */
+  const device = projectDevice === 'desktop' && size && fitsFrame('web', size.w, size.h) && size.h / size.w > 1.25 ? 'web' : projectDevice;
   useEffect(() => setSize(null), [src]);
   const onLoad = (e) => setSize({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight });
   /* never enlarge an image past its real width (that's what makes it blurry) */

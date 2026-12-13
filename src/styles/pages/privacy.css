@@ -1,0 +1,90 @@
+/* ==========================================================================
+   Privacy policy (src/pages/Privacy.jsx)
+   ========================================================================== */
+.pv { padding-bottom: var(--section); }
+
+.pv-intro { padding-block: clamp(2.5rem, 7vw, 5rem) clamp(2rem, 4vw, 3rem); }
+.pv-title { margin: 1rem 0 0; font-size: var(--fs-h1); }
+.pv-updated { margin: 1.2rem 0 0; font-size: 0.85rem; color: var(--muted); }
+
+/* ---------- the short version ---------- */
+.pv-short { display: grid; gap: 1rem; }
+@media (min-width: 800px) { .pv-short { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pv-card {
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.pv-card__no { margin: 0 0 1.6rem; font-family: var(--font-hand); font-size: 1.6rem; line-height: 1; color: var(--pink); }
+.pv-card h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 400; line-height: 1; text-transform: uppercase; }
+.pv-card p:last-child { margin: 0.7rem 0 0; color: var(--text-soft); line-height: 1.55; }
+
+/* ---------- the full version ---------- */
+.pv-main { display: grid; gap: 2.5rem; padding-top: var(--section); }
+@media (min-width: 960px) { .pv-main { grid-template-columns: minmax(220px, 1fr) minmax(0, 2.2fr); } }
+
+.pv-toc__label { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; font-weight: 600; }
+.pv-toc__label i { width: 10px; height: 10px; border-radius: 50%; background: var(--pink); }
+.pv-toc ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.pv-toc a {
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.pv-toc a span { font-size: 0.72rem; font-weight: 600; color: var(--dim); padding-top: 0.15rem; }
+.pv-toc a:hover { color: var(--text); }
+.pv-toc a.is-active { background: var(--paper); color: #181512; }
+.pv-toc a.is-active span { color: var(--pink); }
+@media (min-width: 960px) { .pv-toc { position: sticky; top: calc(var(--header-h) + 1.5rem); align-self: start; } }
+@media (max-width: 959px) { .pv-toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.pv-body { max-width: 68ch; }
+.pv-sec { padding: 1.8rem 0; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 1rem); }
+.pv-sec:first-of-type { border-top: 0; padding-top: 0; }
+.pv-sec h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  margin: 0 0 0.9rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.pv-sec h3 span { font-family: var(--font-body); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; color: var(--pink); }
+.pv-sec p, .pv-sec li, .pv-services dd { color: var(--text-soft); line-height: 1.65; }
+.pv-sec p { margin: 0 0 0.9rem; }
+.pv-sec p:last-child { margin-bottom: 0; }
+.pv-sec ul { margin: 0 0 0.9rem; padding-left: 1.2rem; }
+.pv-sec li { margin-bottom: 0.35rem; }
+.pv-sec li::marker { color: var(--pink); }
+.pv-sec b { color: var(--text); }
+.pv-sec a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.pv-sec a:hover { color: var(--text); }
+
+.pv-services { display: grid; gap: 0.6rem; margin: 0 0 0.9rem; }
+.pv-services div { display: grid; gap: 0.2rem 1rem; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+@media (min-width: 600px) { .pv-services div { grid-template-columns: 130px 1fr; } }
+.pv-services dt { font-weight: 700; color: var(--text); }
+.pv-services dd { margin: 0; }
+
+.pv-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.pv-end p { margin: 0; font-family: var(--font-display); font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1; text-transform: uppercase; }

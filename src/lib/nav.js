@@ -15,5 +15,7 @@ export const NAV = [
 /* Extra pages that only appear in search. */
 export const EXTRA_PAGES = [
   { label: 'Projects list', to: '/projects/list', keywords: 'search filter all projects' },
+  { label: 'Privacy policy', to: '/privacy', keywords: 'privacy policy data cookies gdpr personal information' },
+  { label: 'FAQ', to: '/faq', keywords: 'faq questions answers price cost timeline how long work together' },
   { label: 'Moodboard', to: '/moodboard', keywords: 'moodboard mood board colours palette fonts type brief style' },
 ];

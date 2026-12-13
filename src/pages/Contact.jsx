@@ -284,6 +284,7 @@ export default function Contact() {
                       <span>{sending ? 'Sending…' : 'Send message'}</span>
                       {!sending && <Arrow />}
                     </button>
+                    <p className="ws-privacy">I only use your details to reply to you. <Link to="/privacy">Privacy policy</Link></p>
                   </fieldset>
                 </form>
             </div>

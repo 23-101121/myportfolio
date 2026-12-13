@@ -1,0 +1,205 @@
+/* ==========================================================================
+   FAQ (src/pages/Faq.jsx)
+   ========================================================================== */
+.fq { padding-bottom: var(--section); }
+
+/* ---------- intro ---------- */
+.fq-intro { padding-block: clamp(2.5rem, 7vw, 5rem) 0; }
+.fq-title { max-width: 14ch; margin: 1rem 0 0; font-size: var(--fs-h1); }
+.fq-intro__lead { max-width: 42ch; margin: 1.4rem 0 0; }
+
+/* ---------- 1. the gap scene: tall section, sticky stage ---------- */
+.fq-gap { position: relative; height: 280svh; }
+.fq-gap__stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(0.5rem, 2vh, 1.5rem);
+  height: 100svh;
+  overflow: hidden;
+  padding-inline: var(--gutter);
+}
+.fq-gap__line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding-block: 0.5em; /* room for the photo, which is taller than the words */
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 10.5vw, 11.5rem);
+  font-weight: 400;
+  line-height: 0.9;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text);
+}
+.fq-gap__word { position: relative; z-index: 2; will-change: transform; }
+.fq-gap__spacer { flex: none; display: block; }
+
+/* the photo sits behind the words, in the middle of the line */
+.fq-gap__photo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: 1.45em;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--surface-2);
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+.fq-gap__photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+.fq-gap__photo img.is-on { opacity: 1; }
+
+.fq-gap__copy {
+  max-width: 44ch;
+  margin: 0;
+  font-size: clamp(0.95rem, 0.9rem + 0.3vw, 1.15rem);
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text-soft);
+}
+
+/* ---------- 2. the questions ---------- */
+.fq-main {
+  display: grid;
+  gap: 2.5rem;
+  padding-top: var(--section);
+}
+@media (min-width: 960px) { .fq-main { grid-template-columns: minmax(220px, 1fr) minmax(0, 2.2fr); } }
+
+.fq-side { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+@media (min-width: 960px) {
+  .fq-side {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    align-self: start;
+    height: calc(100svh - var(--header-h) - 3rem);
+    max-height: 640px;
+  }
+}
+.fq-side__label { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-weight: 600; color: var(--text); }
+.fq-side__label i { width: 10px; height: 10px; border-radius: 50%; background: var(--pink); }
+
+.fq-side__card { display: grid; gap: 0.75rem; justify-items: start; }
+.fq-side__card img { display: block; width: 132px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; filter: grayscale(0.25); }
+.fq-side__card p { margin: 0; max-width: 18ch; font-size: 0.9rem; line-height: 1.35; color: var(--muted); }
+.fq-side__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #181512;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.fq-side__btn:hover { background: var(--pink); color: var(--text); }
+
+.fq-list__title { max-width: 16ch; margin: 0 0 clamp(2rem, 5vw, 3rem); font-size: var(--fs-h2); }
+
+.fq-items { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.fq-item { border-top: 1px solid var(--line); }
+.fq-item__h { margin: 0; font: inherit; }
+.fq-item__q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: 100%;
+  padding: 1.15rem 0.9rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  font-size: clamp(1.02rem, 0.95rem + 0.35vw, 1.3rem);
+  font-weight: 600;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+/* the light bar on hover / open, like a selected row */
+.fq-item__q:hover,
+.fq-item.is-open .fq-item__q { background: var(--paper); color: #181512; }
+.fq-item__q:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+
+/* plus that turns into a minus */
+.fq-item__icon { position: relative; flex: none; width: 14px; height: 14px; }
+.fq-item__icon::before,
+.fq-item__icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 2px;
+  margin-top: -1px;
+  background: currentColor;
+  transition: transform 0.35s var(--ease);
+}
+.fq-item__icon::after { transform: rotate(90deg); }
+.fq-item.is-open .fq-item__icon::after { transform: rotate(0deg); }
+
+/* answer: grows open */
+.fq-item__a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s var(--ease);
+}
+.fq-item.is-open .fq-item__a { grid-template-rows: 1fr; }
+.fq-item__a > div { overflow: hidden; }
+.fq-item__a p {
+  max-width: 60ch;
+  margin: 0;
+  padding: 1rem 0.9rem 0;
+  color: var(--muted);
+  line-height: 1.6;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.35s ease, transform 0.45s var(--ease);
+}
+.fq-item.is-open .fq-item__a p { opacity: 1; transform: none; transition-delay: 0.08s; }
+.fq-item__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.8rem 0.9rem 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--pink);
+  text-decoration: none;
+}
+.fq-item__link:hover { color: var(--text); }
+.fq-item__a > div::after { content: ""; display: block; height: 1.4rem; }
+
+@media (max-width: 959px) {
+  .fq-side { flex-direction: row; align-items: flex-end; }
+  .fq-side__card { grid-template-columns: auto 1fr; align-items: center; }
+  .fq-side__card img { grid-row: span 2; width: 84px; }
+}
+@media (max-width: 600px) {
+  .fq-gap { height: 220svh; }
+  .fq-gap__line { font-size: clamp(2.4rem, 12vw, 4rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fq-gap { height: auto; }
+  .fq-gap__stage { position: relative; height: auto; padding-block: var(--section); }
+  .fq-item__a, .fq-item__a p, .fq-item__q, .fq-item__icon::after { transition: none; }
+}

@@ -3,7 +3,7 @@ import { NAV } from '../lib/nav.js';
 import { REPLAY_EVENT } from './intro/Intro.jsx';
 
 export default function Footer() {
-  const links = [...NAV, { label: 'All projects', to: '/projects/list' }];
+  const links = [...NAV, { label: 'All projects', to: '/projects/list' }, { label: 'FAQ', to: '/faq' }, { label: 'Privacy', to: '/privacy' }];
   return (
     <footer className="site-footer">
       <div className="container">

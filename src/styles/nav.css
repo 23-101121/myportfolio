@@ -106,21 +106,25 @@
 .menu__body { flex: 1; display: grid; align-content: center; gap: 2.5rem; padding-block: clamp(1rem, 4svh, 3rem); }
 @media (min-width: 1024px) { .menu__body { grid-template-columns: 1.7fr 1fr; align-items: center; } }
 
-.menu__list { list-style: none; margin: 0; padding: 0; }
-.menu__mask { display: block; overflow: hidden; }
+.menu__list { --menu-fs: clamp(2.2rem, min(9.1svh, 13vw), 7.5rem); list-style: none; margin: 0; padding: 0; }
+/* the mask (for the open animation) gets extra room at the bottom for the
+   hover word's descenders (y, g, j, p); the negative margin keeps the spacing */
+.menu__mask { display: block; overflow: hidden; padding-bottom: calc(var(--menu-fs) * 0.26); margin-bottom: calc(var(--menu-fs) * -0.26); }
 .menu__link {
   display: inline-flex;
   align-items: flex-start;
   gap: clamp(0.75rem, 2vw, 1.5rem);
   font-family: var(--font-display);
-  font-size: clamp(2.2rem, min(9.1svh, 13vw), 7.5rem); /* 8 items must fit one screen */
+  font-size: var(--menu-fs); /* 8 items must fit one screen */
   line-height: 1;
   text-transform: uppercase;
   transition: opacity 0.35s ease, color 0.3s;
 }
-.menu__link .roll,
+/* each roll line is taller than the caps so the italic hover word keeps its
+   descenders; the text sits at the top, the negative margin keeps the spacing */
+.menu__link .roll { height: 1.32em; margin-bottom: -0.26em; }
 .menu__link .roll__a,
-.menu__link .roll__b { height: 1.06em; line-height: 1.06; }
+.menu__link .roll__b { height: 1.32em; line-height: 1.06; }
 .menu__num {
   padding-top: 0.75em;
   font-family: var(--font-body);
@@ -142,9 +146,6 @@
 .menu__link.is-current .menu__num { color: var(--pink); }
 .menu__link:hover .menu__num,
 .menu__link:focus-visible .menu__num { color: var(--pink); }
-@media (hover: hover) {
-  .menu__list:hover .menu__link:not(:hover) { opacity: 0.35; }
-}
 
 .menu__aside { display: grid; gap: 1.75rem; align-content: center; }
 .menu__label { margin-bottom: 0.5rem; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }

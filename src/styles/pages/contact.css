@@ -225,3 +225,8 @@
   .ct-dot, .ws-comment, .ws-cursor--me { animation: none; }
   .ws-select, .ws-cursor { transition: none; }
 }
+
+/* privacy line under the send button */
+.ws-privacy { margin: -0.4rem 0 0; font-size: 0.78rem; color: var(--muted); }
+.ws-privacy a { color: var(--text-soft); text-decoration: underline; text-underline-offset: 3px; }
+.ws-privacy a:hover { color: var(--pink); }

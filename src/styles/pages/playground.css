@@ -111,14 +111,12 @@
   -webkit-backface-visibility: hidden;
 }
 
-/* back: the GF. mark on the dotted canvas */
+/* back: the GF. mark on a plain card */
 .pg-card__back {
   display: grid;
   place-items: center;
   border: 1px solid var(--line);
-  background:
-    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.3px) 0 0 / 14px 14px,
-    var(--surface);
+  background: var(--surface);
   transition: border-color 0.2s, background-color 0.2s;
 }
 .pg-card__back b { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.2rem, 3vw, 2.2rem); color: var(--dim); transition: color 0.2s; }
